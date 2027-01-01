@@ -2,7 +2,17 @@
 // are refused, and each request sends only what its session hasn't seen.
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import {
+	appendFileSync,
+	cpSync,
+	existsSync,
+	mkdtempSync,
+	readdirSync,
+	readFileSync,
+	rmSync,
+	statSync,
+	writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, it } from "node:test";
@@ -74,13 +84,35 @@ const textOf = ({ content }: AssistantMessage) =>
 	content.flatMap((block) => (block.type === "text" ? [block.text] : [])).join("");
 const callsOf = ({ content }: AssistantMessage) =>
 	content.flatMap((block) => (block.type === "toolCall" ? [block] : []));
-/** What the fake `agy` was sent. */
-const sent = (method: string) =>
-	readFileSync(join(folder, "log"), "utf8")
-		.trim()
+/** The fake appends JSONL. A poll may see only part of a large append, even before its first LF. */
+function sent(method: string, mode: "poll" | "complete" = "complete") {
+	const log = readFileSync(join(folder, "log"), "utf8");
+	if (mode === "complete") assert.ok(log.endsWith("\n"), "Incomplete fake ACP log record");
+	return log
 		.split("\n")
+		.slice(0, -1)
 		.map((line) => JSON.parse(line))
 		.filter((message) => message.method === method);
+}
+
+it("polls only newline-terminated fake log records and rejects complete bad lines", () => {
+	const log = join(folder, "log");
+	const first = { method: "test/result", result: "first" };
+	const second = { method: "test/result", result: "large".repeat(50000) };
+	const line = JSON.stringify(second);
+	writeFileSync(log, "");
+	assert.deepEqual(sent("test/result", "poll"), []);
+	appendFileSync(log, `${JSON.stringify(first)}\n${line.slice(0, 2589)}`);
+	assert.deepEqual(sent("test/result", "poll"), [first]);
+	assert.throws(() => sent("test/result"), /Incomplete fake ACP log record/);
+	appendFileSync(log, line.slice(2589));
+	assert.deepEqual(sent("test/result", "poll"), [first]);
+	appendFileSync(log, "\n");
+	assert.deepEqual(sent("test/result", "poll"), [first, second]);
+	appendFileSync(log, '{"method":"broken\n');
+	assert.throws(() => sent("test/result", "poll"), SyntaxError);
+	assert.throws(() => sent("test/result"), SyntaxError);
+});
 
 it("uses a private managed agent and preserves it across a tool change until cleanup", async () => {
 	const first = await ask([user("echo one")]);
@@ -780,7 +812,7 @@ it("resumes a confirmed cancellation after MCP results with just the new user re
 	const history = [start, first, ...callsOf(first).map((c) => result(c.id, "large".repeat(50000)))];
 	const stop = new AbortController();
 	const pending = ask(history, { signal: stop.signal });
-	for (let i = 0; i < 100 && sent("test/result").length < 2; i++) await new Promise((r) => setTimeout(r, 10));
+	await waitForRequest("test/result", 2, 100);
 	stop.abort();
 	assert.equal((await pending).stopReason, "aborted");
 	assert.equal(sent("test/result").length, 2);
@@ -814,9 +846,9 @@ for (const mode of ["ignore", "late", "native"]) {
 	});
 }
 
-async function waitForRequest(method: string, count = 1) {
-	for (let i = 0; i < 300; i++) {
-		if (existsSync(join(folder, "log")) && sent(method).length >= count) return;
+async function waitForRequest(method: string, count = 1, attempts = 300) {
+	for (let i = 0; i < attempts; i++) {
+		if (existsSync(join(folder, "log")) && sent(method, "poll").length >= count) return;
 		await new Promise((r) => setTimeout(r, 10));
 	}
 	assert.fail(`Fake ACP peer never got ${method} #${count}`);

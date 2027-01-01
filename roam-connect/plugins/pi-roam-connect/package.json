@@ -1,0 +1,20 @@
+{
+	"name": "pi-roam-connect-plugin",
+	"version": "0.3.0",
+	"type": "module",
+	"peerDependencies": {
+		"@earendil-works/pi-roam": "1.12.0"
+	},
+	"description": "Give external programs controlled access to Pi Roam.",
+	"exports": {
+		"./contract": "./contract.ts"
+	},
+	"keywords": [
+		"pi-roam-plugin"
+	],
+	"license": "MIT",
+	"devDependencies": {
+		"@earendil-works/pi-roam": "1.12.0"
+	},
+	"repository": "github:wangyuxinwhy/pi-roam-connect"
+}

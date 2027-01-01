@@ -1,0 +1,16 @@
+.DS_Store
+node_modules/
+*.log
+*.local
+.env
+.env.*
+*.pem
+*.key
+*.sqlite*
+*.db
+.cache/
+coverage/
+bash-plus/tests/run-*/
+.npmrc
+*.tgz
+*.p12

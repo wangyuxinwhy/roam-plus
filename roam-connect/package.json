@@ -1,0 +1,43 @@
+{
+	"name": "pi-roam-connect-repo",
+	"version": "0.3.0",
+	"private": true,
+	"type": "module",
+	"license": "MIT",
+	"description": "Give external programs controlled access to Pi Roam.",
+	"repository": "github:wangyuxinwhy/pi-roam-connect",
+	"engines": {
+		"node": ">=26.15.1"
+	},
+	"chord": {
+		"plugins": [
+			"plugins/pi-roam-connect"
+		]
+	},
+	"workspaces": [
+		"packages/connect",
+		"plugins/pi-roam-connect"
+	],
+	"scripts": {
+		"build": "tsc -p packages/connect",
+		"format": "biome check --write .",
+		"docs": "node scripts/guides.mjs",
+		"check": "npm run build && tsc -p . && biome check --error-on-warnings . && node scripts/guides.mjs --check && pi-roam plugin check .",
+		"test": "npm run build && node scripts/test.mjs",
+		"test:ax": "npm run build && node scripts/test.mjs --ax",
+		"test:page": "npm run build && node scripts/test.mjs --chrome",
+		"test:reload": "node scripts/test.mjs --reload",
+		"test:upgrade": "node scripts/test.mjs --upgrade",
+		"pack:client": "npm pack --workspace pi-roam-connect"
+	},
+	"peerDependencies": {
+		"@earendil-works/pi-roam": "1.12.0"
+	},
+	"devDependencies": {
+		"@earendil-works/pi-roam": "1.12.0",
+		"@biomejs/biome": "2.3.5",
+		"typescript": "5.9.3",
+		"@types/node": "22.19.19",
+		"@types/react": "19.2.14"
+	}
+}

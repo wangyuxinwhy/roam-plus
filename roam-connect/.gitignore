@@ -1,0 +1,30 @@
+# Node workspaces, TypeScript output and test coverage
+node_modules/
+dist/
+*.tsbuildinfo
+coverage/
+.nyc_output/
+
+# Local builds, release bundles and test fixtures
+artifacts/
+*.tgz
+/pi-roam-connect-skill-*.tar.gz
+/SHA256SUMS
+*.log
+
+# Local identity, credentials and environment overrides
+.pi-roam-connect/
+rc-*.json
+.env*
+.npmrc
+*.key
+*.pem
+
+# Private handoff notes (prefer artifacts/HANDOFF.md)
+/HANDOFF.md
+/AGENTS.local.md
+
+# Editor and OS metadata
+.DS_Store
+.idea/
+*.swp

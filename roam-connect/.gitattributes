@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.png binary
+plugins/pi-roam-connect/docs/examples.md linguist-generated=true
+skills/pi-roam-connect/** linguist-generated=true

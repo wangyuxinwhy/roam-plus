@@ -1,0 +1,8 @@
+{
+	"name": "edic.roam.connect",
+	"version": "0.3.0",
+	"title": "Roam Connect",
+	"description": "Give external programs controlled access to Pi Roam.",
+	"icon": "key",
+	"requires": ["pi.harness", "pi.control", "pi.sign-in"]
+}

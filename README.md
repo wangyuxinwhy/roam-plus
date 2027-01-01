@@ -43,6 +43,8 @@ Use a Git checkout and Node.js ≥ 26.15.1. The root manifest selects only Markd
 
 Licenses apply per module. See the respective notices and manifests above. Public visibility alone does not grant a redistribution license. Bash+ and Typography retain their existing `UNLICENSED` metadata.
 
+[CI](.github/workflows/ci.yml) checks pull requests and pushes to `main`. [Release one plugin](.github/workflows/release.yml) is a separate, manually dispatched workflow. It defaults to a preview; merging code never publishes a package. See [release instructions](docs/plugins/rules.md#release-one-plugin).
+
 ## Feedback
 
 [Report a bug](https://github.com/wangyuxinwhy/roam-plus/issues) or [ask a question](https://github.com/wangyuxinwhy/roam-plus/discussions). Include the plugin name, Pi Roam version, operating system, installation method and a minimal example with synthetic data. Never post credentials, profiles, private conversations or documents. See [security reporting](SECURITY.md) for sensitive issues.

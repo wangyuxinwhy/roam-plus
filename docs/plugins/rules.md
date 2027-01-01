@@ -38,6 +38,10 @@ node scripts/pack-npm.mjs markdown-plus "$rev" "${RELEASES:?}/markdown-$rev"
 node scripts/pack-npm.mjs glossary "$rev" "${RELEASES:?}/glossary-$rev"
 node scripts/pack-npm.mjs roam-agy "$rev" "${RELEASES:?}/antigravity-$rev"
 node scripts/pack-npm.mjs roam-connect "$rev" "${RELEASES:?}/connect-$rev"
+node scripts/pack-npm.mjs roam-exa "$rev" "${RELEASES:?}/exa-$rev"
+# Private packages for local testing only:
+node scripts/pack-npm.mjs bash-plus "$rev" "${RELEASES:?}/bash-$rev"
+node scripts/pack-npm.mjs roam-typography "$rev" "${RELEASES:?}/typography-$rev"
 ```
 
 Each command builds one independent npm source. The package names are proposed, not installation instructions. `pack-npm.mjs` stages an explicit file list, runs `npm pack` offline without lifecycle scripts and checks every tar member. Compare `manifest.json`, licenses, plugin identity, Pi peer and tarball digest against the reviewed release before testing the archive in isolation. It neither signs nor publishes packages. Do not publish the development workspace or the separate Connect client by mistake.
@@ -47,3 +51,14 @@ Each command builds one independent npm source. The package names are proposed, 
 The Markdown+ and Glossary tarballs link to the exact source commit. Keep that commit fixed when reproducing a reviewed artifact: a different commit can change the README and therefore the tarball digest, even with no plugin code changes.
 
 Pi Roam checks updates per installed source. A version of the desktop application without npm in its server runtime cannot install an `npm:` source just because your shell can run npm. A local source is not a workaround for automatic updates.
+
+## Release one plugin
+
+[Check plugins](../../.github/workflows/ci.yml) runs on pull requests and pushes to `main` without publishing credentials. It also runs on the exact commit selected for delivery. Linux checks do **not** exercise the patched macOS desktop, real user data or credentials. Confirm the relevant installation, upgrade, permissions and rollback behavior separately. Obtain user acceptance where required before versioning or releasing.
+
+1. Select **Actions → Release one plugin → Run workflow**, branch `main`, one product and **preview**. Download the candidate archive and `manifest.json` from that run. Review its contents and test the actual package. Preview creates neither a tag nor an npm version. Bash+ and Edic Typography are private candidates, not publishable packages.
+2. After approval, select **release** for that product on the same `main` commit. Copy the accepted preview’s `commit:sha256` approval line and enter user-facing release notes. A changed digest requires a fresh review. The workflow checks the digest, runs CI, and passes the same artifact to the publish job. No branch push, PR or tag alone can trigger publication.
+3. The `npm` environment allows only the `main` branch. Use [npm trusted publishing](https://docs.npmjs.com/trusted-publishers/) on GitHub-hosted runners: owner `wangyuxinwhy`, repository `roam-plus`, workflow `release.yml`, environment `npm`, allow **npm publish**. Configure this per package. Do not add a long-lived npm token to Actions. The publish job gets an OIDC identity, not repository write access.
+4. Only after npm reports the matching SHA-512 integrity does a separate job create a GitHub Release, with the module tag (e.g. `antigravity-v1.2.3`), exact `.tgz` and manifest. A retry can finish archiving an identical published version. A different tarball at the same version, a conflicting tag or a proposed downgrade stops the release. If the tag already exists, stop. Compare its commit and the hashes of both assets with this run. Only an exact match counts as complete. For an incomplete draft or a tag without a release, verify the target, then finish that draft or attach the original artifacts to the verified tag manually. Never move a published tag.
+
+**First publication:** npm requires an existing package to configure a trusted publisher. For an approved first release, a maintainer with scope permissions and 2FA must publish the reviewed `.tgz` from the preview in a clean directory using `npm publish ./<archive>.tgz --access public --ignore-scripts --registry=https://registry.npmjs.org/`. Check the public integrity, then dispatch **release** on the same commit to archive those exact bytes. Set up the trusted publisher before the next version; npm requires a first successful trusted publish within two days of creating a new trust configuration. An npm login on a development machine does not authenticate a GitHub runner.

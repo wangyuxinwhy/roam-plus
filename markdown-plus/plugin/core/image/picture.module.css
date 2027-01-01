@@ -1,0 +1,62 @@
+.picture {
+	margin: 0;
+	max-width: 100%;
+	width: fit-content;
+	min-width: 0;
+}
+.frame {
+	margin-inline: auto;
+	display: block;
+	max-width: 100%;
+	width: fit-content;
+}
+.frame .trigger {
+	all: unset;
+	box-sizing: border-box;
+	display: block;
+	cursor: zoom-in;
+	max-width: 100%;
+	border-radius: var(--semantic-dimension-radius-small);
+}
+.frame .trigger:focus-visible {
+	outline: var(--semantic-dimension-border-width-focus-ring) solid var(--semantic-color-focus-ring);
+}
+.frame .trigger img {
+	display: block;
+	max-inline-size: 100%;
+	max-block-size: min(64vh, 40rem);
+	width: auto;
+	height: auto;
+	object-fit: contain;
+	border-radius: inherit;
+	margin: 0;
+}
+.picture .placeholder {
+	max-width: 100%;
+	white-space: normal;
+	overflow-wrap: anywhere;
+}
+.picture .caption {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	text-align: center;
+	gap: var(--semantic-dimension-space-gap-xx-small);
+	margin: var(--semantic-dimension-space-gap-small) 0 0;
+	overflow-wrap: anywhere;
+}
+.caption .title,
+.caption .note {
+	max-inline-size: 100%;
+	text-align: center;
+	text-wrap: balance;
+}
+.caption .title {
+	font: var(--semantic-typography-ui-primary);
+	font-weight: 600;
+	color: var(--semantic-color-text-primary);
+}
+.caption .note {
+	font: var(--semantic-typography-ui-secondary);
+	color: var(--semantic-color-text-secondary);
+}

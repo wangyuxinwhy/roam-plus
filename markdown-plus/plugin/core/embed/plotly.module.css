@@ -1,0 +1,94 @@
+.frame {
+	position: relative;
+	isolation: isolate;
+	flex: 1 1 auto;
+	min-height: 160px;
+	min-width: 0;
+	height: 100%;
+	overflow: hidden;
+	color: var(--semantic-color-text-primary);
+}
+/* The native Files sheet wraps each viewer in an auto-height div, unlike Panel. */
+[data-files-shown] > div > .frame {
+	height: clamp(240px, 52vh, 540px);
+}
+/* Keep the controls above the drawing, never on top of a title or a data point. */
+.graph {
+	position: absolute;
+	inset: 34px 0 0;
+	direction: ltr;
+	user-select: none;
+	-webkit-user-select: none;
+}
+/* Plotly stacks several independent SVGs. Only the drag layer and the
+   explicitly interactive marks (e.g. legend items) should receive events. */
+.graph [class~="main-svg"] {
+	position: absolute;
+	top: 0;
+	left: 0;
+	pointer-events: none;
+}
+.graph [class~="draglayer"] {
+	pointer-events: all;
+}
+.graph [class~="cursor-crosshair"] {
+	cursor: crosshair;
+}
+.graph [class~="cursor-pointer"] {
+	cursor: pointer;
+}
+.graph [class~="cursor-move"] {
+	cursor: move;
+}
+.graph [class~="cursor-ns-resize"] {
+	cursor: ns-resize;
+}
+.graph [class~="cursor-ew-resize"] {
+	cursor: ew-resize;
+}
+.graph [class~="modebar"] {
+	position: absolute;
+	right: 4px;
+	bottom: 2px;
+}
+.graph [class~="modebar-group"] {
+	display: flex;
+}
+.graph [class~="modebar-btn"] {
+	display: grid;
+	place-items: center;
+	width: 30px;
+	height: 30px;
+	font-size: 16px;
+	padding: 0;
+	border: none;
+	border-radius: var(--semantic-dimension-radius-small);
+	background: transparent;
+	cursor: pointer;
+}
+.graph [class~="modebar-btn"]:is(:hover, [class~="active"]) {
+	background: var(--semantic-color-background-fill-ghost-neutral-hover);
+}
+.graph [class~="modebar-btn"]:focus-visible {
+	outline: var(--semantic-dimension-border-width-focus-ring) solid var(--semantic-color-focus-ring);
+	outline-offset: calc(-1 * var(--semantic-dimension-border-width-focus-ring));
+}
+.graph [class~="modebar-btn"]:is(:hover, :focus-visible)::after {
+	content: attr(data-title);
+	position: absolute;
+	right: 0;
+	top: 100%;
+	padding: var(--semantic-dimension-space-padding-x-small) var(--semantic-dimension-space-padding-small);
+	border-radius: var(--semantic-dimension-radius-small);
+	white-space: nowrap;
+	color: var(--semantic-color-text-primary);
+	background: var(--semantic-color-background-surface);
+	font: var(--semantic-typography-ui-secondary);
+	pointer-events: none;
+}
+@media (hover: hover) and (pointer: fine) {
+	.frame:not(:hover, :focus-within) [class~="modebar"] {
+		opacity: 0;
+		pointer-events: none;
+	}
+}

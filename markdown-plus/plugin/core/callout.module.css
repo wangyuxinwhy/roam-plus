@@ -1,0 +1,34 @@
+.callout {
+	--callout-color: var(--semantic-color-text-information);
+	border-inline-start: 0.2em solid var(--callout-color);
+	padding-block: var(--semantic-dimension-space-padding-small);
+	padding-inline: var(--semantic-dimension-space-padding-large);
+	min-inline-size: 0;
+	overflow-wrap: anywhere;
+}
+.callout[data-md-callout="TIP"] {
+	--callout-color: var(--semantic-color-text-positive);
+}
+.callout[data-md-callout="IMPORTANT"] {
+	--callout-color: color-mix(in oklch, var(--semantic-color-text-information) 65%, var(--semantic-color-text-negative));
+}
+.callout[data-md-callout="WARNING"] {
+	--callout-color: var(--semantic-color-text-warning);
+}
+.callout[data-md-callout="CAUTION"] {
+	--callout-color: var(--semantic-color-text-negative);
+}
+.title {
+	display: flex;
+	align-items: center;
+	gap: var(--semantic-dimension-space-gap-small);
+	font-weight: 600;
+	color: var(--callout-color);
+}
+.title svg {
+	width: 1.15em;
+	height: 1.15em;
+}
+.callout > * + * {
+	margin-block-start: var(--semantic-dimension-space-gap-medium);
+}

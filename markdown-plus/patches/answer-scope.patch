@@ -1,0 +1,40 @@
+--- a/plugins/transcript/contract.web.ts
++++ b/plugins/transcript/contract.web.ts
+@@ -152,6 +152,8 @@
+ /** Optional body for an assistant answer. Keep the host's Markdown options and use BuiltIn for fallback.
+  * The native wrapper, text context, actions, copy and quote stay outside this slot. */
+ export type AnswerBodyProps = {
++	readonly session: SessionId;
++	readonly conversation: ConversationKey;
+ 	readonly answerId: string;
+ 	readonly markdown: MarkdownProps;
+ 	readonly BuiltIn: ComponentType<MarkdownProps>;
+--- a/plugins/transcript/answer-markdown.tsx
++++ b/plugins/transcript/answer-markdown.tsx
+@@ -33,6 +33,7 @@
+ import { type AnswerMentions, codeOf, KnownMentionsContext, runView } from "./answer-chips.tsx";
+ import styles from "./answer-markdown.module.css";
+ import { NO_LABELS, runsOf } from "./answer-mentions.ts";
++import { TranscriptContext } from "./transcript-context.ts";
+ import { AnswerBody } from "./contract.web.ts";
+ import { ANSWER_TAGS } from "./rows.ts";
+ 
+@@ -47,6 +48,7 @@
+ 	readonly answerId?: string;
+ }) {
+ 	const Body = useComponent(AnswerBody);
++	const scope = use(TranscriptContext);
+ 	const href = useLinkHref();
+ 	// A new transform draws every block again: only when the host's link base changes.
+ 	const urlTransform = useCallback<UrlTransform>((url, kind, address) => addressOf(url, kind, address, href), [href]);
+@@ -55,8 +57,8 @@
+ 		<div className={styles.markdown} data-transcript-markdown="">
+ 			{/* While written, no text: every code span would draw again per delta for folders a press can wait for. */}
+ 			<AnswerText value={writing ? undefined : text}>
+-				{Body && answerId !== undefined ? (
+-					<Body answerId={answerId} markdown={markdown} BuiltIn={Markdown} />
++				{Body && scope && answerId !== undefined ? (
++					<Body session={scope.session} conversation={scope.conversation} answerId={answerId} markdown={markdown} BuiltIn={Markdown} />
+ 				) : <Markdown {...markdown} />}
+ 			</AnswerText>
+ 		</div>

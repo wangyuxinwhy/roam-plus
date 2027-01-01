@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.png binary
+# Keep upstream context lines (including whitespace on blank lines) intact.
+*.patch text eol=lf whitespace=-blank-at-eol,-space-before-tab
+# Keep the upstream distribution byte-stable and avoid megabyte-wide minified diffs.
+plugin/core/embed/vendor/plotly-cartesian.min.js -text -diff

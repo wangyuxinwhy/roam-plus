@@ -1,0 +1,30 @@
+{
+  "data": [
+    {
+      "type": "scatter",
+      "mode": "lines+markers",
+      "name": "Resolved",
+      "x": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+      "y": [38, 46, 43, 57, 62, 48, 50],
+      "line": {"color": "#0D9488", "width": 3},
+      "marker": {"size": 7},
+      "hovertemplate": "%{y} resolved<extra></extra>"
+    },
+    {
+      "type": "scatter",
+      "mode": "lines+markers",
+      "name": "Opened",
+      "x": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+      "y": [52, 48, 58, 51, 44, 35, 30],
+      "line": {"color": "#9380D1", "width": 2, "dash": "dot"},
+      "marker": {"size": 6},
+      "hovertemplate": "%{y} opened<extra></extra>"
+    }
+  ],
+  "layout": {
+    "title": {"text": "Support tickets · Sample week", "x": 0.04, "xanchor": "left"},
+    "legend": {"orientation": "h", "y": -0.15},
+    "hovermode": "x unified",
+    "yaxis": {"rangemode": "tozero"}
+  }
+}

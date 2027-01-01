@@ -1,0 +1,20 @@
+.resource {
+	margin-block: var(--semantic-dimension-space-gap-large);
+	overflow-wrap: anywhere;
+}
+.resource .link {
+	all: unset;
+	color: var(--semantic-color-text-link);
+	cursor: pointer;
+}
+.link:hover {
+	text-decoration: underline;
+}
+.link:focus-visible {
+	outline: var(--semantic-dimension-border-width-focus-ring) solid var(--semantic-color-focus-ring);
+}
+.resource small {
+	display: block;
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-secondary);
+}

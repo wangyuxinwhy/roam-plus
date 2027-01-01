@@ -37,3 +37,24 @@ jobs:
           npm run check
           npm test
           npm run pack:client
+  packaging:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26.15.1
+      - run: node --test scripts/*.test.mjs
+      - name: Verify folder sources and npm archives without publishing
+        run: |
+          out=$(mktemp -d)
+          trap 'rm -rf "$out"' EXIT
+          node scripts/release.mjs build markdown-plus "$GITHUB_SHA" "$out/reader"
+          node scripts/release.mjs build markdown-plus "$GITHUB_SHA" "$out/full" --all
+          node scripts/release.mjs verify "$out/reader"
+          node scripts/release.mjs verify "$out/full"
+          node scripts/pack-npm.mjs roam-agy "$GITHUB_SHA" "$out/antigravity"
+          node scripts/pack-npm.mjs roam-connect "$GITHUB_SHA" "$out/connect"

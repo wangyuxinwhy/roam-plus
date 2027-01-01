@@ -1,0 +1,15 @@
+{
+	"extends": "@earendil-works/pi-roam/tsconfig.plugin.json",
+	"compilerOptions": {
+		"paths": {
+			"@earendil-works/pi-roam/v1/web/transcript": [
+				"../../node_modules/@earendil-works/pi-roam/plugins/transcript/contract.web.ts"
+			]
+		}
+	},
+	"include": [
+		"*/**/*.ts",
+		"*/**/*.tsx",
+		"../../node_modules/@earendil-works/pi-roam/plugins/transcript/rows/answer-row.tsx"
+	]
+}

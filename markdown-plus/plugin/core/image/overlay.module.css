@@ -1,0 +1,35 @@
+/* Headerless content: keep the trigger out of the layout. Keyboard and
+   touch users must be able to reach it without moving a pointer first. */
+.host {
+	position: relative;
+}
+.host .more {
+	position: absolute;
+	top: var(--semantic-dimension-space-gap-small);
+	right: var(--semantic-dimension-space-gap-small);
+}
+.more {
+	background: var(--semantic-color-background-surface);
+	color: var(--semantic-color-icon-primary);
+}
+@media (hover: hover) and (pointer: fine) {
+	/* WebKit can leave the button hidden when :has(:hover) crosses a sibling
+     combinator. Match the drawing and its floating rail on their common parent. */
+	.host:not(:hover) .more:not(:focus-visible):not([data-popup-open]),
+	.surface:not(:has(figure > svg:hover, .rail:hover)) .more:not(:focus-visible):not([data-popup-open]) {
+		opacity: 0;
+		pointer-events: none;
+	}
+}
+.status {
+	pointer-events: none;
+	position: absolute;
+	bottom: var(--semantic-dimension-space-gap-small);
+	left: var(--semantic-dimension-space-gap-small);
+	display: block;
+	padding: var(--semantic-dimension-space-padding-x-small) var(--semantic-dimension-space-padding-small);
+	border-radius: var(--semantic-dimension-radius-small);
+	background: var(--semantic-color-background-surface);
+	color: var(--semantic-color-text-primary);
+	font: var(--semantic-typography-ui-secondary);
+}

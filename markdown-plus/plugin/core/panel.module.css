@@ -1,0 +1,94 @@
+.panel {
+	min-width: 0;
+	margin-block: var(--semantic-dimension-space-gap-large);
+	border: var(--semantic-dimension-border-width-small) solid var(--semantic-color-border-secondary);
+	border-radius: var(--semantic-dimension-radius-small);
+	background: var(--semantic-color-background-canvas);
+	color: var(--semantic-color-text-primary);
+	font: var(--semantic-typography-ui-primary);
+	overflow: hidden;
+}
+.header,
+.heading {
+	display: flex;
+	align-items: center;
+	min-width: 0;
+	gap: var(--semantic-dimension-space-gap-xx-small);
+}
+.header {
+	padding: var(--semantic-dimension-space-padding-small);
+	padding-inline-start: var(--semantic-dimension-space-padding-large);
+}
+.heading {
+	flex: 1;
+	gap: var(--semantic-dimension-space-gap-small);
+	cursor: pointer;
+	font: inherit;
+	color: inherit;
+	text-align: start;
+	border: 0;
+	background: none;
+	padding: 0;
+}
+.heading:hover bdi {
+	text-decoration: underline;
+}
+.heading bdi,
+.heading small {
+	min-width: 0;
+	white-space: normal;
+	overflow-wrap: anywhere;
+}
+.heading small {
+	max-width: 42%;
+	flex: none;
+	font: var(--semantic-typography-ui-secondary);
+	color: var(--semantic-color-text-secondary);
+}
+.heading svg {
+	flex: none;
+	color: var(--semantic-color-icon-secondary);
+	width: var(--semantic-dimension-size-icon);
+	height: var(--semantic-dimension-size-icon);
+}
+.body {
+	border-top: var(--semantic-dimension-border-width-small) solid var(--semantic-color-border-secondary);
+	overflow: auto;
+	position: relative;
+	min-width: 0;
+	isolation: isolate;
+}
+.body[hidden] {
+	display: none;
+}
+.grip {
+	display: grid;
+	place-items: center;
+	cursor: row-resize;
+	touch-action: none;
+	height: var(--semantic-dimension-space-gap-medium);
+	user-select: none;
+	-webkit-user-select: none;
+}
+.grip::after {
+	content: "";
+	width: var(--semantic-dimension-size-medium);
+	height: var(--semantic-dimension-border-width-large);
+	border-radius: var(--semantic-dimension-radius-full);
+	background: var(--semantic-color-border-primary);
+}
+.grip:hover::after,
+.grip:focus-visible::after,
+.grip:active::after {
+	background: var(--semantic-color-icon-secondary);
+}
+.grip:focus-visible,
+.heading:focus-visible {
+	outline: var(--semantic-dimension-border-width-focus-ring) solid var(--semantic-color-focus-ring);
+	outline-offset: calc(-1 * var(--semantic-dimension-border-width-focus-ring));
+}
+@media (pointer: coarse) {
+	.grip {
+		height: var(--semantic-dimension-size-small);
+	}
+}

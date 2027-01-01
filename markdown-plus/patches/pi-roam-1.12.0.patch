@@ -1,0 +1,89 @@
+--- a/plugins/transcript/contract.web.ts
++++ b/plugins/transcript/contract.web.ts
+@@ -4,6 +4,7 @@
+ // is reported. Tokens, types and registrations only (and the few lines by which `sidePart` hosts an entry): each
+ // importing plugin bundles a copy, its contexts shared through `namedContext`.
+ 
++import type { MarkdownProps } from "@earendil-works/elanor-markdown/react";
+ import type { ComposerSuggestionTrigger } from "@earendil-works/elanor-react";
+ import type { EntryId } from "@earendil-works/pi-durable";
+ import type {
+@@ -147,6 +148,15 @@
+  * (`<BuiltIn {...props} location={null} />`).
+  */
+ export const ComposerFooterView = transcriptWeb.component<ComposerFooterViewProps>("composer-footer-view");
++
++/** Optional body for an assistant answer. Keep the host's Markdown options and use BuiltIn for fallback.
++ * The native wrapper, text context, actions, copy and quote stay outside this slot. */
++export type AnswerBodyProps = {
++	readonly answerId: string;
++	readonly markdown: MarkdownProps;
++	readonly BuiltIn: ComponentType<MarkdownProps>;
++};
++export const AnswerBody = transcriptWeb.component<AnswerBodyProps>("answer-body");
+ 
+ /**
+  * What an answer's foot gets, the whole row under a finished answer: the data to draw it from (`answer`: its key and
+--- a/plugins/transcript/rows/answer-row.tsx
++++ b/plugins/transcript/rows/answer-row.tsx
+@@ -104,7 +104,7 @@
+ 	// Only a finished answer shows its time: none formatted on a streaming frame. Trust boundary: a stored entry may
+ 	// lack its time, and an invalid date throws in `toISOString`.
+ 	const time = props.final && Number.isFinite(answeredAt) ? format(answeredAt) : undefined;
+-	const markdown = <AnswerMarkdown text={props.text} writing={props.writing} />;
++	const markdown = <AnswerMarkdown answerId={props.id} text={props.text} writing={props.writing} />;
+ 	return (
+ 		<article
+ 			ref={root}
+--- a/plugins/transcript/answer-markdown.tsx
++++ b/plugins/transcript/answer-markdown.tsx
+@@ -17,7 +17,7 @@
+ 	useMarkdownBlockOpen,
+ } from "@earendil-works/elanor-markdown/react";
+ import { Heading, InlineCode } from "@earendil-works/elanor-react";
+-import { useLinkHref } from "@earendil-works/pi-roam/v1/web";
++import { useComponent, useLinkHref } from "@earendil-works/pi-roam/v1/web";
+ import {
+ 	type ComponentType,
+ 	cloneElement,
+@@ -33,6 +33,7 @@
+ import { type AnswerMentions, codeOf, KnownMentionsContext, runView } from "./answer-chips.tsx";
+ import styles from "./answer-markdown.module.css";
+ import { NO_LABELS, runsOf } from "./answer-mentions.ts";
++import { AnswerBody } from "./contract.web.ts";
+ import { ANSWER_TAGS } from "./rows.ts";
+ 
+ /**
+@@ -40,22 +41,23 @@
+  * while it is written and once it is done, so finishing keeps what the reader did (a scrolled code block, an open
+  * `<details>`).
+  */
+-export function AnswerMarkdown({ text, writing = false }: { readonly text: string; readonly writing?: boolean }) {
++export function AnswerMarkdown({ text, writing = false, answerId }: {
++	readonly text: string;
++	readonly writing?: boolean;
++	readonly answerId?: string;
++}) {
++	const Body = useComponent(AnswerBody);
+ 	const href = useLinkHref();
+ 	// A new transform draws every block again: only when the host's link base changes.
+ 	const urlTransform = useCallback<UrlTransform>((url, kind, address) => addressOf(url, kind, address, href), [href]);
++	const markdown = { allowedTags: ANSWER_TAGS, breaks: true, components: COMPONENTS, text, urlTransform, writing };
+ 	return (
+ 		<div className={styles.markdown} data-transcript-markdown="">
+ 			{/* While written, no text: every code span would draw again per delta for folders a press can wait for. */}
+ 			<AnswerText value={writing ? undefined : text}>
+-				<Markdown
+-					allowedTags={ANSWER_TAGS}
+-					breaks
+-					components={COMPONENTS}
+-					text={text}
+-					urlTransform={urlTransform}
+-					writing={writing}
+-				/>
++				{Body && answerId !== undefined ? (
++					<Body answerId={answerId} markdown={markdown} BuiltIn={Markdown} />
++				) : <Markdown {...markdown} />}
+ 			</AnswerText>
+ 		</div>
+ 	);

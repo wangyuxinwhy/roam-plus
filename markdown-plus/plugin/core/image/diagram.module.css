@@ -1,0 +1,43 @@
+.diagram {
+	position: relative;
+	min-width: 0;
+	max-width: 100%;
+}
+.canvas > figure[data-state="drawn"] > svg {
+	cursor: zoom-in;
+}
+.canvas > figure svg a {
+	cursor: pointer;
+}
+.canvas[data-actual] > figure[data-state="drawn"] > svg {
+	max-inline-size: none !important;
+	max-width: none !important;
+}
+
+/* Don't intercept diagram clicks, text selection, or horizontal scrolling. */
+.diagram > .rail {
+	position: absolute;
+	inset-block: 0;
+	left: 0;
+	/* Use the empty space beside a narrow diagram rather than covering its labels. */
+	width: calc(var(--drawing-width) + var(--semantic-dimension-space-padding-xxx-large));
+	max-width: 100%;
+	pointer-events: none;
+	padding: var(--semantic-dimension-space-gap-small);
+	box-sizing: border-box;
+	display: flex;
+	align-items: flex-start;
+	justify-content: flex-end;
+}
+/* Bridge the short trip to the button without catching events over the SVG. */
+.rail::before {
+	content: "";
+	position: absolute;
+	inset: 0 0 0 min(100%, var(--drawing-width));
+	pointer-events: auto;
+}
+.diagram > .rail button {
+	position: sticky;
+	top: var(--semantic-dimension-space-padding-xxx-large);
+	pointer-events: auto;
+}

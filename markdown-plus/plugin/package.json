@@ -1,0 +1,31 @@
+{
+	"name": "edic-roam-markdown",
+	"version": "0.12.0",
+	"chord": {
+		"plugins": [
+			"core",
+			"glossary"
+		]
+	},
+	"exports": {
+		"./embed": "./core/embed/contract.web.ts",
+		"./glossary": "./glossary/contract.ts",
+		"./contract": "./core/contract.ts",
+		"./contract.web": "./core/contract.web.ts",
+		"./contract.worker": "./core/contract.worker.ts",
+		"./links": "./core/links/contract.web.ts"
+	},
+	"type": "module",
+	"private": true,
+	"description": "Preview files, media, links and Things in chat.",
+	"license": "MIT",
+	"devDependencies": {
+		"@earendil-works/pi-roam": "1.12.0"
+	},
+	"keywords": [
+		"pi-roam-plugin"
+	],
+	"peerDependencies": {
+		"@earendil-works/pi-roam": "1.12.0"
+	}
+}

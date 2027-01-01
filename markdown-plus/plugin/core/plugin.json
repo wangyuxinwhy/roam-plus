@@ -1,0 +1,9 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "edic.markdown",
+	"title": "Markdown+",
+	"icon": "description",
+	"version": "0.12.0",
+	"description": "Preview files, media, links and Things in chat.",
+	"requires": ["pi.transcript", "pi.sessions", "pi.files", "pi.things"]
+}

@@ -1,0 +1,90 @@
+.panel {
+	margin-block: var(--semantic-dimension-space-gap-large);
+	min-inline-size: 0;
+	border: var(--semantic-dimension-border-width-small) solid var(--semantic-color-border-secondary);
+	border-radius: var(--semantic-dimension-radius-small);
+	overflow: hidden;
+	background: var(--semantic-color-background-canvas);
+}
+.link,
+.badge {
+	margin-block: var(--semantic-dimension-space-gap-small);
+}
+.open {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--semantic-dimension-space-gap-x-small);
+	max-width: 100%;
+	padding: 0;
+	border: 0;
+	color: inherit;
+	background: none;
+	font: inherit;
+	cursor: pointer;
+	text-align: start;
+}
+.open svg,
+.status svg {
+	flex: none;
+	width: var(--semantic-dimension-size-icon-small);
+	height: var(--semantic-dimension-size-icon-small);
+	color: var(--semantic-color-icon-secondary);
+}
+.open:focus-visible {
+	outline: var(--semantic-dimension-border-width-focus-ring) solid var(--semantic-color-focus-ring);
+	outline-offset: calc(-1 * var(--semantic-dimension-border-width-focus-ring));
+}
+.open > span,
+.status > span {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+.link .open {
+	gap: var(--semantic-dimension-space-gap-small);
+	color: var(--semantic-color-text-link);
+}
+.link .open > svg {
+	width: var(--semantic-dimension-size-icon);
+	height: var(--semantic-dimension-size-icon);
+	color: var(--semantic-color-icon-primary);
+}
+.link .open > small {
+	flex: none;
+	max-inline-size: 40%;
+	overflow-wrap: anywhere;
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-secondary);
+}
+.open:hover > span,
+.link .open > span {
+	text-decoration: underline;
+}
+.status {
+	display: flex;
+	align-items: center;
+	gap: var(--semantic-dimension-space-gap-small);
+	box-sizing: border-box;
+	max-width: 100%;
+	padding: var(--semantic-dimension-space-padding-medium) var(--semantic-dimension-space-padding-large);
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-secondary);
+}
+.status bdi {
+	color: var(--semantic-color-text-primary);
+}
+.badge {
+	width: fit-content;
+	padding: var(--semantic-dimension-space-padding-x-small) var(--semantic-dimension-space-padding-small);
+	border-radius: var(--semantic-dimension-radius-small);
+	background: var(--semantic-color-background-fill-ghost-neutral-hover);
+}
+.frame {
+	height: 100%;
+	position: relative;
+	isolation: isolate;
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	overflow: auto;
+	font: var(--semantic-typography-ui-primary);
+}

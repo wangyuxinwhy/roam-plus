@@ -1,0 +1,101 @@
+.note {
+	display: block;
+	padding: var(--semantic-dimension-space-padding-small);
+	font: var(--semantic-typography-ui-secondary);
+	color: var(--semantic-color-text-secondary);
+	overflow-wrap: anywhere;
+}
+.preview {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	height: 100%;
+	overflow: auto;
+}
+.code {
+	display: flex;
+	align-items: flex-start;
+	min-width: 100%;
+	width: max-content;
+	padding-block: var(--semantic-dimension-space-padding-small);
+}
+.code > pre {
+	box-sizing: border-box;
+	display: block;
+	flex: none;
+	margin: 0;
+	padding: 0 var(--semantic-dimension-space-padding-large);
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+	white-space: pre;
+	overflow: visible;
+	color: inherit;
+	font-family: var(--semantic-font-family-code);
+	font-size: 0.9em;
+	line-height: 1.6;
+	text-align: start;
+	tab-size: 4;
+	user-select: text;
+	-webkit-user-select: text;
+}
+.code > pre.gutter {
+	position: sticky;
+	left: 0;
+	z-index: 1;
+	text-align: right;
+	user-select: none;
+	-webkit-user-select: none;
+	color: var(--semantic-color-text-secondary);
+	background: var(--semantic-color-background-canvas);
+	border-right: var(--semantic-dimension-border-width-small) solid var(--semantic-color-border-secondary);
+}
+.tree {
+	padding: var(--semantic-dimension-space-padding-small);
+}
+.nested {
+	padding-inline-start: var(--semantic-dimension-space-padding-large);
+	margin-inline-start: var(--semantic-dimension-space-padding-large);
+	border-inline-start: var(--semantic-dimension-border-width-small) solid var(--semantic-color-border-secondary);
+}
+.row {
+	width: 100%;
+	display: flex;
+	align-items: center;
+	min-height: var(--semantic-dimension-size-medium);
+	padding-inline: var(--semantic-dimension-space-padding-small);
+	border: none;
+	gap: var(--semantic-dimension-space-gap-small);
+	font: inherit;
+	text-align: start;
+	overflow-wrap: anywhere;
+	background: none;
+	color: inherit;
+	cursor: pointer;
+	border-radius: var(--semantic-dimension-radius-small);
+}
+.row svg {
+	flex: none;
+	color: var(--semantic-color-icon-secondary);
+}
+.row:disabled {
+	cursor: default;
+	color: var(--semantic-color-text-secondary);
+}
+.row:enabled:hover,
+.row[aria-pressed="true"] {
+	background: var(--semantic-color-background-fill-ghost-neutral-hover);
+}
+.row:focus-visible {
+	outline: var(--semantic-dimension-border-width-focus-ring) solid var(--semantic-color-focus-ring);
+}
+.selection {
+	min-width: 0;
+}
+
+.preview[data-md-viewer="pi.files.markdown"] {
+	padding: var(--semantic-dimension-space-padding-large);
+	box-sizing: border-box;
+	overflow-wrap: anywhere;
+}

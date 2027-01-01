@@ -1,0 +1,8 @@
+{
+	"name": "edic.glossary",
+	"title": "Markdown+ · Glossary",
+	"version": "0.3.2",
+	"description": "Look up terms in chat answers and edit their definitions.",
+	"requires": ["edic.markdown", "pi.harness", "pi.transcript"],
+	"icon": "menu_book"
+}

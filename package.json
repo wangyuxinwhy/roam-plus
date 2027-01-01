@@ -1,0 +1,12 @@
+{
+  "name": "roam-plus",
+  "private": true,
+  "type": "module",
+  "description": "RoamPlus · Pi Roam extensions",
+  "workspaces": ["markdown-plus/plugin", "roam-agy"],
+  "chord": {
+    "plugins": ["markdown-plus/plugin/core"]
+  },
+  "peerDependencies": { "@earendil-works/pi-roam": "1.12.0" },
+  "devDependencies": { "@earendil-works/pi-roam": "1.12.0" }
+}

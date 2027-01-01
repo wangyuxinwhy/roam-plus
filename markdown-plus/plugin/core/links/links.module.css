@@ -1,0 +1,71 @@
+.icon {
+	display: inline-flex;
+	width: 1em;
+	height: 1em;
+	vertical-align: -0.12em;
+	margin-inline-end: 0.28em;
+	color: var(--semantic-color-text-primary);
+}
+.icon svg {
+	width: 100%;
+	height: 100%;
+}
+.inline {
+	overflow-wrap: anywhere;
+}
+a.card {
+	margin-block: var(--semantic-dimension-space-gap-large);
+	display: flex;
+	align-items: center;
+	gap: var(--semantic-dimension-space-gap-medium);
+	color: var(--semantic-color-text-primary);
+	font: var(--semantic-typography-ui-primary);
+	text-decoration: none;
+	border: var(--semantic-dimension-border-width-small) solid var(--semantic-color-border-secondary);
+	border-radius: var(--semantic-dimension-radius-small);
+	background: var(--semantic-color-background-canvas);
+	padding: var(--semantic-dimension-space-padding-medium) var(--semantic-dimension-space-padding-large);
+}
+a.card:focus-visible {
+	outline: var(--semantic-dimension-border-width-focus-ring) solid var(--semantic-color-focus-ring);
+}
+a.card:hover {
+	text-decoration: none;
+}
+a.card:hover bdi {
+	text-decoration: underline;
+}
+a.card > svg,
+.card .icon {
+	width: var(--semantic-dimension-size-icon);
+	height: var(--semantic-dimension-size-icon);
+	flex: none;
+	margin: 0;
+}
+a.card > svg {
+	color: var(--semantic-color-icon-secondary);
+}
+.content {
+	display: grid;
+	min-width: 0;
+	flex: 1;
+	gap: var(--semantic-dimension-space-gap-xx-small);
+	overflow-wrap: anywhere;
+}
+.content > small {
+	font: var(--semantic-typography-ui-secondary);
+	color: var(--semantic-color-text-secondary);
+}
+.preview {
+	display: grid;
+	gap: 0.2em;
+	max-width: min(26em, 80vw);
+	overflow-wrap: anywhere;
+}
+.preview bdi {
+	font-weight: 550;
+}
+.preview bdi + span {
+	font-size: 0.9em;
+	opacity: 0.8;
+}

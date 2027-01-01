@@ -7,7 +7,7 @@ import { delimiter, dirname, join, resolve } from 'node:path';
 
 // Reviewed Git paths only. Do not glob even the plugin directory: npm includes some files
 // regardless of `files`. Revisit each allowlist when adding runtime imports or notices.
-const common = ['plugin.json', 'plugin.ts', 'contract.ts', 'server.ts', 'worker.ts', 'web.tsx', 'README.md', 'CHANGELOG.md'];
+const standard = ['contract.ts', 'server.ts', 'worker.ts', 'web.tsx', 'CHANGELOG.md'];
 // A shared source package, but two separate update boundaries. Keep relative imports
 // intact: Glossary needs a few definitions and icons, not a second Markdown+ plugin.
 const under = (dir, names) => names.split(' ').map(file => `${dir}/${file}`);
@@ -29,7 +29,7 @@ const plotly = {
 };
 const markdown = {
   module: 'markdown-plus', peer: '1.12.0',
-  license: '4658a189936ac7bf2e8d75c7c0b74b9ceeda4d5d04b6e3e8827d6700f6e3a4a9', // Markdown+ contributors
+  license: 'MIT', licenseSha256: '4658a189936ac7bf2e8d75c7c0b74b9ceeda4d5d04b6e3e8827d6700f6e3a4a9', // Markdown+ contributors
 };
 const products = {
   'markdown-plus': {
@@ -55,11 +55,24 @@ const products = {
       ...under('glossary', 'book.module.css book.ts card.tsx links.ts live.tsx match.ts spec.ts v1.ts'),
     ],
   },
+  'bash-plus': {
+    dir: '.', id: 'edic.bashyield', slug: 'bash', peer: '1.12.0', license: 'UNLICENSED', requires: [],
+    directory: 'bash-plus/plugin', // release.mjs already strips this prefix.
+    files: ['worker.ts', 'web.ts', 'access.ts', 'delivery.ts', 'jobs.ts', 'notices.ts'],
+  },
+  'roam-exa': {
+    dir: '.', id: 'edic.exa', slug: 'exa', peer: '^1.12.0', license: 'MIT', requires: ['pi.secrets', 'pi.harness'],
+    files: [...standard, 'connection-settings.tsx', 'exa-client.ts', 'exa-tools.ts', 'messages.ts', 'schemas.ts', 'tool-names.ts'],
+  },
+  'roam-typography': {
+    dir: '.', id: 'local.typography', slug: 'typography', peer: '^1.12.0', license: 'UNLICENSED', requires: ['pi.preferences'],
+    files: ['contract.ts', 'server.ts', 'web.tsx', 'fonts.ts', 'messages.ts', 'snapshot.ts', 'typography.css'],
+  },
   'roam-agy': {
     dir: '.', id: 'edgardo.antigravity', slug: 'antigravity', peer: '^1.10.0',
-    license: '34d68c63b9709bd956ab5fc77db760bb97926ee25c1d49da7930f8c114558655', // Edgardo Yoliani
+    license: 'MIT', licenseSha256: '34d68c63b9709bd956ab5fc77db760bb97926ee25c1d49da7930f8c114558655', // Edgardo Yoliani
     files: [
-      'ARCHITECTURE.md', 'OPERATIONS.md', 'messages.ts', 'policy.ts', 'provider-server.ts',
+      ...standard, 'ARCHITECTURE.md', 'OPERATIONS.md', 'messages.ts', 'policy.ts', 'provider-server.ts',
       'settings.module.css', 'settings.tsx', 'agy/acp.ts', 'agy/bridge.ts', 'agy/config.ts',
       'agy/continuation.ts', 'agy/model.ts', 'agy/profile.ts', 'agy/provider.ts', 'agy/proxy.ts',
       'agy/session.ts', 'agy/transcript.ts',
@@ -67,9 +80,9 @@ const products = {
   },
   'roam-connect': {
     dir: 'plugins/pi-roam-connect', id: 'edic.roam.connect', slug: 'connect', peer: '1.12.0',
-    license: '193e99f82a5b43da7d842687457a0b863863c79a2a3120e5c52811d7f1a5853b', // wangyuxinwhy
+    license: 'MIT', licenseSha256: '193e99f82a5b43da7d842687457a0b863863c79a2a3120e5c52811d7f1a5853b', // wangyuxinwhy
     files: [
-      'discovery.ts', 'privacy.ts', 'docs/bootstrap.md', 'docs/discovery.md', 'docs/examples.md',
+      ...standard, 'discovery.ts', 'privacy.ts', 'docs/bootstrap.md', 'docs/discovery.md', 'docs/examples.md',
       'docs/operations.md', 'docs/permissions.md', 'docs/programming.md',
     ],
   },
@@ -78,7 +91,8 @@ const usage = `Usage: node scripts/pack-npm.mjs <${Object.keys(products).join('|
 Run at the repository root with Node >=26.15.1, Git, npm and tar. Use a reviewed
 commit with stable x.y.z plugin versions. The output parent
 must be an existing private directory outside all worktrees (no symlinks).
-Produces one .tgz and manifest.json for review. No upload, installation or signing.`;
+Produces one .tgz and manifest.json for review. No upload, installation or signing.
+Bash+ (isolated experiments only) and Typography (no fonts) are private, UNLICENSED candidates.`;
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const read = file => JSON.parse(readFileSync(file));
 const json = object => JSON.stringify(object, null, 2) + '\n';
@@ -136,21 +150,25 @@ function stage(root, source, product, name, dir) {
   assert(plugin && plugin.version === version, 'Expected the selected plugin');
   assert.equal(pkg.type, 'module');
   assert(!pkg.dependencies && !pkg.optionalDependencies, 'Review runtime dependencies');
-  assert.equal(pkg.license, 'MIT');
-  assert.equal(source.files.LICENSE, product.license, 'Missing or changed MIT notice; review attribution');
+  assert.equal(pkg.license, product.license, 'Review license declaration');
+  // No standalone LICENSE in Bash+, Typography or Exa. A new notice also requires review.
+  assert.equal(source.files.LICENSE, product.licenseSha256, 'Missing, new or changed LICENSE; review attribution');
+  if (product.requires) assert.deepEqual(plugin.requires, product.requires, 'Review plugin requirements');
   assert.deepEqual(pkg.peerDependencies, { [host]: product.peer }, 'Review Pi Roam peer range');
   assert(/^(?:0|[1-9]\d{0,14})(?:\.(?:0|[1-9]\d{0,14})){2}$/.test(version), 'Expected a stable x.y.z version');
   assert(typeof description === 'string' && description.trim(), 'Missing plugin description');
   const layout = isMarkdown ? markdownLayout(source, product, pkg, plugin) : singleLayout(root, source, product, pkg);
   const metadata = {
-    name, version, description, type: 'module', license: 'MIT', keywords: ['pi-roam-plugin'],
+    name, version, description, type: 'module', license: pkg.license, keywords: ['pi-roam-plugin'],
+    private: pkg.license === 'UNLICENSED' ? true : undefined,
     repository: { type: 'git', url: 'git+https://github.com/wangyuxinwhy/roam-plus.git', directory: layout.directory },
     engines: { node: '>=26.15.1' }, peerDependencies: pkg.peerDependencies, exports: layout.exports, chord: layout.chord,
   };
   const generated = new Map([['package.json', json(metadata)]]);
   if (layout.readme) generated.set('README.md', layout.readme);
   const files = {};
-  for (const path of [...generated.keys(), 'LICENSE', ...layout.files].sort()) {
+  const notices = product.licenseSha256 ? ['LICENSE'] : [];
+  for (const path of [...generated.keys(), ...notices, ...layout.files].sort()) {
     const from = path === 'LICENSE' || !layout.prefix ? path : `${layout.prefix}/${path}`;
     const bytes = generated.has(path) ? Buffer.from(generated.get(path)) : readFileSync(join(root, from));
     assert(bytes.length, `Empty file: ${path}`);
@@ -168,15 +186,33 @@ function singleLayout(root, source, product, pkg) {
   const { module, plugins } = source;
   assert.equal(plugins.length, 1, 'Expected just the selected plugin');
   assert.deepEqual(read(join(root, 'package.json')).chord?.plugins ?? ['.'], [product.dir], 'Unexpected plugin path');
-  assert(!pkg.private && !pkg.chord, 'Review package structure');
-  assert.deepEqual(pkg.exports, { './contract': './contract.ts' }, 'Review exported files');
+  const bash = module === 'bash-plus';
+  assert(!pkg.chord && (!pkg.private || pkg.license === 'UNLICENSED'), 'Review package structure');
+  assert.deepEqual(pkg.exports, bash ? undefined : { './contract': './contract.ts' }, 'Review exported files');
   assert.equal(pkg.version, plugins[0].version, 'Plugin/package version mismatch');
-  if (module === 'roam-agy') {
-    const text = readFileSync(join(root, 'README.md'), 'utf8');
-    assert(text.includes('Yoliani/pi-roam-stack') && text.includes('Rahularya01/pi-antigravity'), 'Missing upstream attribution');
-  }
   const prefix = product.dir === '.' ? '' : product.dir;
-  return { prefix, directory: prefix ? `${module}/${prefix}` : module, exports: pkg.exports, files: [...common, ...product.files] };
+  const text = readFileSync(join(root, prefix, 'README.md'), 'utf8');
+  const files = ['plugin.json', 'plugin.ts', ...product.files];
+  let readme;
+  if (module === 'roam-agy') {
+    assert(text.includes('Yoliani/pi-roam-stack') && text.includes('Rahularya01/pi-antigravity'), 'Missing upstream attribution');
+  } else if (module === 'roam-exa') {
+    assert(text.includes('`pi-roam-exa` 0.1.0') && text.includes('declare MIT') &&
+      text.includes('did not include a separate license file or identify an author'), 'Missing Exa provenance');
+  } else if (module === 'roam-typography') {
+    // Only the bare source's `snapshot: Legacy | null = null` is reviewed, never an upgrade copy.
+    assert.equal(source.files['snapshot.ts'], '8e19706cf9274b4258102d45830220aa5b9098769a39d330964a217eecb35492',
+      'Expected the reviewed null Typography snapshot');
+  } else if (bash) {
+    assert(text.includes('隔离实验') && text.includes('bash_job'), 'Missing Bash+ experiment guide');
+    readme = `${text}
+**仅限隔离实验，不用于真实工作负载。** 移除或切换来源可能中断命令、丢失未读结果和通知。
+完成通知可能触发新一轮模型请求并产生费用。切换前请停止接收新任务，处理完在途命令、结果和通知。
+`;
+  }
+  if (!readme) files.push('README.md');
+  const directory = product.directory ?? (prefix ? `${module}/${prefix}` : module);
+  return { prefix, directory, exports: pkg.exports, files, readme };
 }
 
 function pack(out, work, dir, { metadata, files }) {

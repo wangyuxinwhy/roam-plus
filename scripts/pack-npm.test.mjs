@@ -151,7 +151,7 @@ test('scope is explicit; bad inputs, worktrees, links and existing paths are not
     fail(module, id, out, '--scope', bad);
   }
   fail(module, id, out, '--publish');
-  fail('roam-typography', id, out);
+  fail('unknown-product', id, out);
   fail(module, 'HEAD', out);
   fail(module, id.slice(0, 8), out);
   const inside = join(repo, 'new');
@@ -209,21 +209,26 @@ test('reject matching but invalid package versions and lost Antigravity credits'
 });
 
 // Exercise the real committed file layout, never copy local dependencies or untracked files.
-function markdownFixture(t) {
-  const work = workspace(t, 'markdown-plus');
-  const { repo, base, root, env } = work;
+function committedSource(t, module, ...flags) {
+  const work = workspace(t, module);
   const cwd = join(import.meta.dirname, '..');
-  const commit = execFileSync('git', ['rev-parse', 'HEAD'], { cwd, env, encoding: 'utf8' }).trim();
-  const all = join(base, 'full');
-  execFileSync(process.execPath, [join(import.meta.dirname, 'release.mjs'), 'build', 'markdown-plus', commit, all, '--all'],
-    { cwd, env });
+  const options = { cwd, env: work.env };
+  const commit = execFileSync('git', ['rev-parse', 'HEAD'], { ...options, encoding: 'utf8' }).trim();
+  const all = join(work.base, 'full');
+  execFileSync(process.execPath, [join(import.meta.dirname, 'release.mjs'), 'build', module, commit, all, ...flags], options);
+  return { ...work, all, original: read(join(all, 'manifest.json')) };
+}
+
+function markdownFixture(t) {
+  const work = committedSource(t, 'markdown-plus', '--all');
+  const { repo, root, all } = work;
   const src = join(root, 'plugin');
   put(join(repo, 'package.json'), { chord: { plugins: ['markdown-plus/plugin/core'] } });
   for (const name of ['core', 'glossary', 'package.json', 'tsconfig.json', 'LICENSE', 'THIRD_PARTY_NOTICES.md']) {
     const target = ['LICENSE', 'THIRD_PARTY_NOTICES.md'].includes(name) ? root : src;
     cpSync(join(all, 'source', name), join(target, name), { recursive: true });
   }
-  return { ...work, src, original: read(join(all, 'manifest.json')) };
+  return { ...work, src };
 }
 
 test('Markdown+ and Glossary are single, independent sources with unmodified facets and credits', t => {
@@ -301,3 +306,89 @@ test('reject missing Markdown+ dependency, changed upstream notices or missing s
   fail('glossary', commit(), out);
   assert(!existsSync(out));
 });
+
+for (const [module, slug, id, requires] of [
+  ['bash-plus', 'bash', 'edic.bashyield', []],
+  ['roam-exa', 'exa', 'edic.exa', ['pi.secrets', 'pi.harness']],
+  ['roam-typography', 'typography', 'local.typography', ['pi.preferences']],
+]) {
+  test(`${module}: standalone source, reviewed license, no development files or upgrade assets`, t => {
+    const { all, original, root, out, marker, commit, ok, fail } = committedSource(t, module);
+    const bash = slug === 'bash';
+    const exa = slug === 'exa';
+    const src = bash ? join(root, 'plugin') : root;
+    cpSync(join(all, 'source'), src, { recursive: true });
+    const pkg = read(join(src, 'package.json'));
+    const plugin = read(join(src, 'plugin.json'));
+    for (const extra of ['.env', '.npmrc', 'profile.json', 'secret.ts', 'fonts.css', 'fonts/demo.woff2',
+      'test/private.ts', 'other/plugin.json', 'scripts/pack-upgrade.mjs']) put(join(src, extra), 'not for distribution');
+    put(join(src, 'package.json'), { ...pkg, files: ['*'], scripts: { prepack: `touch "${marker}"` } });
+    const rev = commit();
+    ok(module, rev, out);
+    const result = read(join(out, 'manifest.json'));
+    assert.equal(result.variant, 'git');
+    assert.deepEqual(result.plugins, [{ name: id, version: plugin.version, requires }]);
+    const archive = join(out, result.tarball.filename);
+    execFileSync('tar', ['-xzf', archive, '-C', out]);
+    const dir = join(out, 'package');
+    const packed = read(join(dir, 'package.json'));
+    assert.deepEqual(result.package, packed);
+    assert.equal(packed.name, `@roam-plus/${slug}`);
+    assert.equal(packed.repository.directory, bash ? 'bash-plus/plugin' : module);
+    assert.equal(packed.version, plugin.version);
+    assert.equal(packed.license, exa ? 'MIT' : 'UNLICENSED');
+    assert.equal(packed.private, exa ? undefined : true);
+    assert.deepEqual(packed.peerDependencies, { [peer]: bash ? '1.12.0' : '^1.12.0' });
+    assert.deepEqual(packed.exports, bash ? undefined : { './contract': './contract.ts' });
+    for (const field of ['author', 'chord', 'scripts', 'files', 'dependencies', 'devDependencies', 'publishConfig']) {
+      assert(!Object.hasOwn(packed, field));
+    }
+    // All top-level runtime files in the reviewed commit; no nested directories or generated licenses.
+    const files = Object.keys(original.files).filter(f => !f.includes('/') && /\.(?:tsx?|css|md)$/.test(f));
+    const expected = [...files, 'plugin.json', 'package.json'].sort();
+    assert.deepEqual(Object.keys(result.files), expected);
+    assert.deepEqual(readdirSync(dir).sort(), expected);
+    for (const file of expected) {
+      if (file === 'package.json' || (bash && file === 'README.md')) continue;
+      assert.equal(sha(readFileSync(join(dir, file))), original.files[file], file);
+    }
+    const guide = readFileSync(join(dir, 'README.md'), 'utf8');
+    if (bash) {
+      assert(guide.startsWith(readFileSync(join(src, 'README.md'), 'utf8')));
+      assert.match(guide, /隔离实验.*中断命令.*丢失未读结果/);
+      assert.match(guide, /模型请求.*费用/);
+    } else if (exa) {
+      assert.match(guide, /pi-roam-exa.*declare MIT.*did not include a separate license file or identify an author/);
+      assert.match(guide, /can consume credits/);
+    } else {
+      assert.match(guide, /不要用裸包替换带资源的安装/);
+      assert.match(readFileSync(join(dir, 'snapshot.ts'), 'utf8'), /export const snapshot: Legacy \| null = null;/);
+    }
+    rmSync(out, { recursive: true });
+    if (!exa) {
+      ok(module, rev, out, '--scope', '@custom');
+      assert.deepEqual(read(join(out, 'manifest.json')).package, { ...packed, name: `@custom/${slug}` });
+      rmSync(out, { recursive: true });
+    }
+    fail(module, rev, out, '--publish');
+    fail(module, rev, out, '--fonts', src);
+    const bad = [
+      ['package.json', { ...pkg, peerDependencies: { [peer]: '*' } }],
+      ['package.json', { ...pkg, license: exa ? 'UNLICENSED' : 'MIT' }],
+      ['plugin.json', { ...plugin, name: 'other.plugin' }],
+      ['plugin.json', { ...plugin, requires: ['other.plugin'] }],
+      ['LICENSE', 'unexpected notice'],
+    ];
+    if (bash || exa) bad.push(['README.md', 'Missing risks or attribution']);
+    else bad.push(['snapshot.ts', 'import "./fonts.css"; export const snapshot = {}; // = null;']);
+    for (const [file, replacement] of bad) {
+      const path = join(src, file);
+      const prior = existsSync(path) ? readFileSync(path) : undefined;
+      put(path, replacement);
+      fail(module, commit(), out, '--scope', '@custom');
+      assert(!existsSync(out));
+      if (prior) put(path, prior);
+      else rmSync(path);
+    }
+  });
+}

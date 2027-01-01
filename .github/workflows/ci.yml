@@ -3,6 +3,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_call:
 permissions:
   contents: read
 jobs:
@@ -18,12 +19,13 @@ jobs:
       run:
         working-directory: ${{ matrix.module }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26.15.1
+          package-manager-cache: false
       - name: Check standalone module
         if: matrix.module != 'roam-connect'
         run: |
@@ -37,20 +39,61 @@ jobs:
           npm run check
           npm test
           npm run pack:client
+  sdk:
+    name: Bash+, Markdown+ and Glossary (headless SDK checks)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.15.1
+          package-manager-cache: false
+      - name: Check disposable copies with the stock npm SDK, without a desktop host or browser
+        shell: bash
+        run: |
+          lab=$(mktemp -d "$RUNNER_TEMP/sdk.XXXXXXXX")
+          trap 'rm -rf "$lab"' EXIT
+          mkdir "$lab/home" "$lab/tmp"
+          node_bin=$(dirname "$(command -v node)")
+          run() {
+            env -i HOME="$lab/home" TMPDIR="$lab/tmp" PATH="$node_bin:/usr/bin:/bin" "$@"
+          }
+          # Reuse Exa's locked SDK and TypeScript without installing inside either plugin.
+          cp roam-exa/package{,-lock}.json "$lab/"
+          cp -R bash-plus markdown-plus "$lab/"
+          cd "$lab"
+          run npm ci --ignore-scripts --workspaces=false --no-audit --no-fund
+          run node -e 'require("node:assert/strict").equal(require("./node_modules/@earendil-works/pi-roam/package.json").version, "1.12.0")'
+
+          # Exercise job limits, cancellation and output truncation with synthetic exec.
+          cd "$lab/bash-plus"
+          run ../node_modules/.bin/tsc -p plugin
+          run ../node_modules/.bin/pi-roam plugin check plugin
+          run node --input-type=module -e 'import { checkBounds } from "./tests/bounds.mjs"; await checkBounds()'
+
+          # Parser and Glossary state only. Transcript/UI still require the exact patched macOS build.
+          cd "$lab/markdown-plus"
+          for suite in blocks resources plotly-figure image-blocks thing-blocks glossary-state dictionary; do
+            run node "tests/$suite.mjs"
+          done
   packaging:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26.15.1
+          package-manager-cache: false
       - run: node --test scripts/*.test.mjs
       - name: Verify folder sources and npm archives without publishing
         run: |
-          out=$(mktemp -d)
+          out=$(mktemp -d "$RUNNER_TEMP/packages.XXXXXXXX")
           trap 'rm -rf "$out"' EXIT
           for module in bash-plus roam-exa roam-typography; do
             node scripts/release.mjs build "$module" "$GITHUB_SHA" "$out/$module"
@@ -60,7 +103,6 @@ jobs:
           node scripts/release.mjs build markdown-plus "$GITHUB_SHA" "$out/full" --all
           node scripts/release.mjs verify "$out/reader"
           node scripts/release.mjs verify "$out/full"
-          node scripts/pack-npm.mjs markdown-plus "$GITHUB_SHA" "$out/markdown"
-          node scripts/pack-npm.mjs glossary "$GITHUB_SHA" "$out/glossary"
-          node scripts/pack-npm.mjs roam-agy "$GITHUB_SHA" "$out/antigravity"
-          node scripts/pack-npm.mjs roam-connect "$GITHUB_SHA" "$out/connect"
+          for product in markdown-plus glossary roam-agy roam-connect bash-plus roam-exa roam-typography; do
+            node scripts/pack-npm.mjs "$product" "$GITHUB_SHA" "$out/npm-$product"
+          done

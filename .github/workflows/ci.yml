@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        module: [roam-agy, roam-connect]
+        module: [roam-agy, roam-connect, roam-exa, roam-typography]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
@@ -24,8 +24,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 26.15.1
-      - name: Check Antigravity
-        if: matrix.module == 'roam-agy'
+      - name: Check standalone module
+        if: matrix.module != 'roam-connect'
         run: |
           npm ci --ignore-scripts --workspaces=false
           npm run check --workspaces=false
@@ -52,6 +52,10 @@ jobs:
         run: |
           out=$(mktemp -d)
           trap 'rm -rf "$out"' EXIT
+          for module in bash-plus roam-exa roam-typography; do
+            node scripts/release.mjs build "$module" "$GITHUB_SHA" "$out/$module"
+            node scripts/release.mjs verify "$out/$module"
+          done
           node scripts/release.mjs build markdown-plus "$GITHUB_SHA" "$out/reader"
           node scripts/release.mjs build markdown-plus "$GITHUB_SHA" "$out/full" --all
           node scripts/release.mjs verify "$out/reader"

@@ -1,0 +1,9 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "edic.exa",
+	"version": "0.1.1",
+	"title": "Exa",
+	"description": "Search the web and read pages with Exa.",
+	"icon": "search",
+	"requires": ["pi.secrets", "pi.harness"]
+}

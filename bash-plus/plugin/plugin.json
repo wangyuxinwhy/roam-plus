@@ -1,0 +1,6 @@
+{
+  "name": "edic.bashyield",
+  "title": "Bash+",
+  "version": "0.1.0",
+  "description": "Run long commands in the background."
+}

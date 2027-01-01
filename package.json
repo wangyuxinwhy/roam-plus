@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "description": "RoamPlus · Pi Roam extensions",
-  "workspaces": ["markdown-plus/plugin", "roam-agy"],
+  "workspaces": ["markdown-plus/plugin", "bash-plus/plugin", "roam-agy"],
   "chord": {
     "plugins": ["markdown-plus/plugin/core"]
   },

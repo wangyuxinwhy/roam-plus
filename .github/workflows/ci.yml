@@ -1,0 +1,39 @@
+name: Check plugins
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    name: ${{ matrix.module }}
+    strategy:
+      fail-fast: false
+      matrix:
+        module: [roam-agy, roam-connect]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: ${{ matrix.module }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26.15.1
+      - name: Check Antigravity
+        if: matrix.module == 'roam-agy'
+        run: |
+          npm ci --ignore-scripts --workspaces=false
+          npm run check --workspaces=false
+          npm test --workspaces=false
+      - name: Check Roam Connect and its standalone client
+        if: matrix.module == 'roam-connect'
+        run: |
+          npm ci --ignore-scripts
+          npm run check
+          npm test
+          npm run pack:client

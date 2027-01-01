@@ -1,6 +1,6 @@
 # pi-roam-connect
 
-Use native Chord objects from a standalone Node program. Requires Node 26.15.1+, ESM and the `@earendil-works/pi-roam@1.12.0` peer. [Install and request access](https://github.com/wangyuxinwhy/pi-roam-connect#readme).
+Use native Chord objects from a standalone Node program. Requires Node 26.15.1+, ESM and the `@earendil-works/pi-roam@1.12.0` peer. [Install and request access](https://github.com/wangyuxinwhy/roam-plus/tree/main/roam-connect#readme).
 
 ```ts
 import { withRoam } from "pi-roam-connect";

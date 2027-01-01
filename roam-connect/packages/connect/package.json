@@ -6,8 +6,8 @@
 	"description": "Connect ordinary Node.js programs to Pi Roam with a native Chord Host or scoped Ctx.",
 	"repository": {
 		"type": "git",
-		"url": "git+https://github.com/wangyuxinwhy/pi-roam-connect.git",
-		"directory": "packages/connect"
+		"url": "git+https://github.com/wangyuxinwhy/roam-plus.git",
+		"directory": "roam-connect/packages/connect"
 	},
 	"keywords": [
 		"pi-roam",

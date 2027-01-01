@@ -5,7 +5,11 @@
 	"type": "module",
 	"license": "MIT",
 	"description": "Give external programs controlled access to Pi Roam.",
-	"repository": "github:wangyuxinwhy/pi-roam-connect",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/wangyuxinwhy/roam-plus.git",
+		"directory": "roam-connect"
+	},
 	"engines": {
 		"node": ">=26.15.1"
 	},

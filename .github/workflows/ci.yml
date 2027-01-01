@@ -56,5 +56,7 @@ jobs:
           node scripts/release.mjs build markdown-plus "$GITHUB_SHA" "$out/full" --all
           node scripts/release.mjs verify "$out/reader"
           node scripts/release.mjs verify "$out/full"
+          node scripts/pack-npm.mjs markdown-plus "$GITHUB_SHA" "$out/markdown"
+          node scripts/pack-npm.mjs glossary "$GITHUB_SHA" "$out/glossary"
           node scripts/pack-npm.mjs roam-agy "$GITHUB_SHA" "$out/antigravity"
           node scripts/pack-npm.mjs roam-connect "$GITHUB_SHA" "$out/connect"

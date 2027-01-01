@@ -34,10 +34,16 @@ With Node.js ≥ 26.15.1, npm, Git and tar, run these commands at the repository
 ```sh
 node --test scripts/*.test.mjs
 rev=$(git rev-parse --verify 'HEAD^{commit}')
+node scripts/pack-npm.mjs markdown-plus "$rev" "${RELEASES:?}/markdown-$rev"
+node scripts/pack-npm.mjs glossary "$rev" "${RELEASES:?}/glossary-$rev"
 node scripts/pack-npm.mjs roam-agy "$rev" "${RELEASES:?}/antigravity-$rev"
 node scripts/pack-npm.mjs roam-connect "$rev" "${RELEASES:?}/connect-$rev"
 ```
 
-Only these two products have npm build targets. The package names are proposed, not installation instructions. `pack-npm.mjs` stages an explicit file list, runs `npm pack` offline without lifecycle scripts and checks every tar member. Compare `manifest.json`, licenses, plugin identity, Pi peer and tarball digest against the reviewed release before testing the archive in isolation. It neither signs nor publishes packages. Do not publish the development workspace or the separate Connect client by mistake.
+Each command builds one independent npm source. The package names are proposed, not installation instructions. `pack-npm.mjs` stages an explicit file list, runs `npm pack` offline without lifecycle scripts and checks every tar member. Compare `manifest.json`, licenses, plugin identity, Pi peer and tarball digest against the reviewed release before testing the archive in isolation. It neither signs nor publishes packages. Do not publish the development workspace or the separate Connect client by mistake.
+
+**Markdown+ and Glossary:** the npm targets are separate, unlike a local `--all` folder. Both require the [exact patched host](../../markdown-plus/docs/installation.md). Install and enable Markdown+ first. Remove Glossary first. A missing prerequisite can leave Glossary listed as loaded without working annotations. Its small copy of the shared contracts and icons contains no second reader. For a registry change, check old Markdown+ with new Glossary and new Markdown+ with old Glossary before updating the pinned contract digests.
+
+The Markdown+ and Glossary tarballs link to the exact source commit. Keep that commit fixed when reproducing a reviewed artifact: a different commit can change the README and therefore the tarball digest, even with no plugin code changes.
 
 Pi Roam checks updates per installed source. A version of the desktop application without npm in its server runtime cannot install an `npm:` source just because your shell can run npm. A local source is not a workaround for automatic updates.

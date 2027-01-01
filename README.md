@@ -9,7 +9,7 @@ Independent plugins for [Pi Roam](https://pi.dev/). Choose the plugin you want; 
 | [Markdown+](markdown-plus/) · **trial** | Preview files, media, links and Things in an answer. | [Compatibility and required patch](markdown-plus/docs/installation.md) · [中文](markdown-plus/README.zh-CN.md) | [MIT](markdown-plus/LICENSE) · [Notices](markdown-plus/THIRD_PARTY_NOTICES.md) |
 | [Bash+](bash-plus/) · **experiment** | Let long shell commands run in the background. | [Isolated testing](bash-plus/README.md#隔离验证) | [Source available](bash-plus/plugin/package.json) |
 | [Exa](roam-exa/) | Search the web and read pages in Code Mode. | [Setup and usage costs](roam-exa/README.md#setup-and-access) | [MIT](roam-exa/package.json) |
-| [edic Typography](roam-typography/) | Customize fonts and spacing in Preferences. | [Setup and upgrades](roam-typography/README.md#独立安装升级与回退) | [Source available](roam-typography/package.json) |
+| [Edic Typography](roam-typography/) | Customize fonts and spacing in Preferences. | [Setup and upgrades](roam-typography/README.md#独立安装升级与回退) | [Source available](roam-typography/package.json) |
 
 ## Install one plugin
 

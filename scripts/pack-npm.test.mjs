@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import {
-  existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync,
+  cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -17,19 +17,42 @@ function put(path, data) {
   writeFileSync(path, typeof data === 'object' && !Buffer.isBuffer(data) ? JSON.stringify(data) : data);
 }
 
-function fixture(t, module = 'roam-connect') {
+function workspace(t, module) {
   const base = mkdtempSync(join(realpathSync(tmpdir()), 'pack-test-'));
   t.after(() => rmSync(base, { recursive: true, force: true }));
   const repo = join(base, 'repo');
   const out = join(base, 'new release');
   const root = join(repo, module);
-  const connect = module === 'roam-connect';
-  const src = connect ? join(root, 'plugins/pi-roam-connect') : root;
   const marker = join(base, 'ran');
   const env = {
     HOME: base, PATH: process.env.PATH, TMPDIR: base, GIT_CONFIG_NOSYSTEM: '1',
     npm_config_dry_run: 'true', npm_config_pack_destination: join(base, 'do-not-use'),
   };
+  mkdirSync(repo);
+  const git = (...args) => execFileSync('git', args, { cwd: repo, env, encoding: 'utf8' }).trim();
+  git('init', '-q');
+  function commit() {
+    git('add', '-f', '.');
+    git('-c', 'user.name=test', '-c', 'user.email=test@example.invalid', 'commit', '-qm', 'fixture');
+    return git('rev-parse', 'HEAD');
+  }
+  function run(status, ...args) {
+    const answer = spawnSync(process.execPath, [cli, ...args], { cwd: repo, env, encoding: 'utf8', timeout: 20000 });
+    assert.equal(answer.status, status, `${args}\n${answer.error ?? answer.stderr}`);
+    assert(!existsSync(marker));
+    return answer.stderr;
+  }
+  return {
+    base, repo, root, out, marker, commit, env,
+    ok: (...args) => run(0, ...args), fail: (...args) => run(1, ...args),
+  };
+}
+
+function fixture(t, module = 'roam-connect') {
+  const work = workspace(t, module);
+  const { root, marker } = work;
+  const connect = module === 'roam-connect';
+  const src = connect ? join(root, 'plugins/pi-roam-connect') : root;
   const version = '2.1.3';
   const plugin = { version, name: connect ? 'edic.roam.connect' : 'edgardo.antigravity', title: 'Demo', description: 'A fixture.' };
   const pkg = {
@@ -65,23 +88,9 @@ function fixture(t, module = 'roam-connect') {
     'fonts/embed.woff2', 'package-lock.json', 'profile.json', 'nested/plugin.json', '.npmignore']) {
     put(join(src, file), 'NOT FOR DISTRIBUTION');
   }
-  const git = (...args) => execFileSync('git', args, { cwd: repo, env, encoding: 'utf8' }).trim();
-  git('init', '-q');
-  function commit() {
-    git('add', '-f', '.');
-    git('-c', 'user.name=test', '-c', 'user.email=test@example.invalid', 'commit', '-qm', 'fixture');
-    return git('rev-parse', 'HEAD');
-  }
-  function run(status, ...args) {
-    const answer = spawnSync(process.execPath, [cli, ...args], { cwd: repo, env, encoding: 'utf8', timeout: 20000 });
-    assert.equal(answer.status, status, `${args}\n${answer.error ?? answer.stderr}`);
-    assert(!existsSync(marker));
-    return answer.stderr;
-  }
   return {
-    base, repo, root, src, commit, out, plugin, pkg,
+    ...work, src, plugin, pkg,
     files: ['package.json', 'plugin.json', 'LICENSE', 'README.md', 'CHANGELOG.md', ...code].sort(),
-    ok: (...args) => run(0, ...args), fail: (...args) => run(1, ...args),
   };
 }
 
@@ -196,5 +205,99 @@ test('reject matching but invalid package versions and lost Antigravity credits'
   put(join(src, 'plugin.json'), plugin);
   put(join(src, 'README.md'), 'Without the original credits');
   assert.match(fail('roam-agy', commit(), out), /attribution/);
+  assert(!existsSync(out));
+});
+
+// Exercise the real committed file layout, never copy local dependencies or untracked files.
+function markdownFixture(t) {
+  const work = workspace(t, 'markdown-plus');
+  const { repo, base, root, env } = work;
+  const cwd = join(import.meta.dirname, '..');
+  const commit = execFileSync('git', ['rev-parse', 'HEAD'], { cwd, env, encoding: 'utf8' }).trim();
+  const all = join(base, 'full');
+  execFileSync(process.execPath, [join(import.meta.dirname, 'release.mjs'), 'build', 'markdown-plus', commit, all, '--all'],
+    { cwd, env });
+  const src = join(root, 'plugin');
+  put(join(repo, 'package.json'), { chord: { plugins: ['markdown-plus/plugin/core'] } });
+  for (const name of ['core', 'glossary', 'package.json', 'tsconfig.json', 'LICENSE', 'THIRD_PARTY_NOTICES.md']) {
+    const target = ['LICENSE', 'THIRD_PARTY_NOTICES.md'].includes(name) ? root : src;
+    cpSync(join(all, 'source', name), join(target, name), { recursive: true });
+  }
+  return { ...work, src, original: read(join(all, 'manifest.json')) };
+}
+
+test('Markdown+ and Glossary are single, independent sources with unmodified facets and credits', t => {
+  const { base, src, original, ok, commit } = markdownFixture(t);
+  put(join(src, 'core/secret.ts'), 'not for distribution');
+  put(join(src, 'glossary/.env'), 'not for distribution');
+  const rev = commit();
+  for (const [target, slug, folder] of [['markdown-plus', 'markdown', 'core'], ['glossary', 'glossary', 'glossary']]) {
+    const addon = folder === 'glossary';
+    const out = join(base, target);
+    ok(target, rev, out);
+    const result = read(join(out, 'manifest.json'));
+    const plugin = original.plugins.find(p => p.name === `edic.${slug}`);
+    assert.deepEqual(result.plugins, [plugin]);
+    assert.equal(result.variant, addon ? 'all' : 'root');
+    assert.equal(result.commit, rev);
+    const archive = join(out, result.tarball.filename);
+    assert.equal(result.tarball.sha256, sha(readFileSync(archive)));
+    execFileSync('tar', ['-xzf', archive, '-C', out]);
+    const root = join(out, 'package');
+    const pkg = read(join(root, 'package.json'));
+    assert.deepEqual(pkg, result.package);
+    assert.deepEqual(pkg.chord, { plugins: [folder] });
+    assert.equal(pkg.name, `@roam-plus/${slug}`);
+    assert.equal(pkg.version, plugin.version);
+    assert.equal(pkg.description, read(join(root, folder, 'plugin.json')).description);
+    assert.deepEqual(pkg.peerDependencies, { [peer]: '1.12.0' });
+    assert.equal(pkg.license, 'MIT');
+    assert(!pkg.private && !pkg.scripts && !pkg.dependencies);
+    const originalExports = read(join(src, 'package.json')).exports;
+    const { './glossary': glossary, ...reader } = originalExports;
+    assert.deepEqual(pkg.exports, addon ? { './contract': glossary } : reader);
+    const keep = Object.keys(original.files).filter(path => path.startsWith(`${folder}/`));
+    if (addon) {
+      assert(plugin.requires.includes('edic.markdown'));
+      for (const file of ['plugin.ts', 'contract.ts', 'contract.web.ts', 'symbols.tsx',
+        'material/LICENSE', 'material/NOTICE', 'material/provenance.json']) keep.push(`core/${file}`);
+    }
+    keep.push('LICENSE', 'THIRD_PARTY_NOTICES.md');
+    assert.deepEqual(Object.keys(result.files), [...keep, 'README.md', 'package.json'].sort());
+    for (const file of keep) assert.equal(sha(readFileSync(join(root, file))), original.files[file], file);
+    const guide = readFileSync(join(root, 'README.md'), 'utf8');
+    assert.match(guide, /macOS Pi Roam 1\.12\.0, build 202612251826/);
+    assert.match(guide, /manually apply\s+both parts.*AnswerBody.*scope/);
+    assert(guide.includes(`/${rev}/markdown-plus/docs/installation.md`));
+    assert.match(guide, /Install and enable Markdown\+ first; remove Glossary first/);
+    assert.match(guide, /answer-elements v2 and answer-enhancements v1/);
+    const declarations = readFileSync(join(root, 'core/contract.web.ts'), 'utf8');
+    assert.match(declarations, /"answer-elements",\s*\{ version: 2 \}/);
+    assert.match(declarations, /"answer-enhancements",\s*\{ version: 1 \}/);
+    assert.match(guide, addon ? /Requires .*edic\.markdown/ : /edic\.glossary.*optional/);
+    for (const [, path] of guide.matchAll(/\]\((?!https:)([^)]+)\)/g)) assert(existsSync(join(root, path)), path);
+  }
+});
+
+test('reject missing Markdown+ dependency, changed upstream notices or missing shared helpers', t => {
+  const { src, root, out, fail, commit } = markdownFixture(t);
+  for (const [module, path, replacement] of [
+    ['glossary', 'glossary/plugin.json', { ...read(join(src, 'glossary/plugin.json')), requires: ['pi.harness'] }],
+    ['glossary', 'core/contract.web.ts', 'unreviewed registry change'],
+    ['glossary', 'core/symbols.tsx', null], ['glossary', 'core/material/NOTICE', 'truncated'],
+    ['markdown-plus', 'core/embed/vendor/plotly-LICENSE', null],
+    ['markdown-plus', 'core/embed/vendor/plotly-THIRD-PARTY.txt', 'truncated'],
+    ['markdown-plus', '../THIRD_PARTY_NOTICES.md', 'truncated'],
+  ]) {
+    const file = join(src, path);
+    const original = readFileSync(file);
+    if (replacement === null) rmSync(file);
+    else put(file, replacement);
+    fail(module, commit(), out);
+    assert(!existsSync(out));
+    put(file, original);
+  }
+  rmSync(join(root, 'LICENSE'));
+  fail('glossary', commit(), out);
   assert(!existsSync(out));
 });
